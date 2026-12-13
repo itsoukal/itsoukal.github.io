@@ -4,6 +4,8 @@
 UPDATED = {"en": "December 2026", "el": "Δεκέμβριος 2026"}
 
 NAME = {"en": "Ioannis Tsoukalas", "el": "Ιωάννης Τσουκαλάς"}
+SIDE_ROLE = {"en": "Assistant Professor · Department of Civil Engineering · Democritus University of Thrace",
+             "el": "Επίκουρος Καθηγητής · Τμήμα Πολιτικών Μηχανικών · Δημοκρίτειο Πανεπιστήμιο Θράκης"}
 ROLE = {"en": "Assistant Professor · Democritus University of Thrace",
         "el": "Επίκουρος Καθηγητής · Δημοκρίτειο Πανεπιστήμιο Θράκης"}
 LEDE = {

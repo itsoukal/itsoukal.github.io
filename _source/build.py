@@ -44,40 +44,238 @@ def head(lang, title, desc, page):
 """
 
 
+
+ICONS = json.load(open(os.path.join(HERE, "icons.json"), encoding="utf-8"))
+LINKEDIN_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>'
+                '<rect x="6.5" y="10" width="2.4" height="7.5" fill="currentColor"/><circle cx="7.7" cy="7.2" r="1.45" fill="currentColor"/>'
+                '<path d="M11 10h2.3v1.1c.5-.8 1.4-1.3 2.6-1.3 2 0 3.1 1.2 3.1 3.6v4.1h-2.4v-3.7c0-1.2-.5-1.8-1.4-1.8-1 0-1.8.7-1.8 2v3.5H11z" fill="currentColor"/></svg>')
+MAIL_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+            '<path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>')
+HOME_SECTIONS = {
+    "en": [("about", "About"), ("interests", "Research interests"), ("career", "Career"), ("awards", "Awards"),
+           ("service", "Recognition"), ("contact", "Contact")],
+    "el": [("about", "Σχετικά"), ("interests", "Ερευνητικά ενδιαφέροντα"), ("career", "Πορεία και σπουδές"),
+           ("awards", "Διακρίσεις"), ("service", "Αναγνώριση"), ("contact", "Επικοινωνία")],
+}
+
+
+def icon(name):
+    if name in ICONS:
+        return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{ICONS[name]}"/></svg>'
+    return LINKEDIN_SVG
+
+
 def nav(lang, page):
-    other = "el" if lang == "en" else "en"
+    """Opens the two-column layout: the profile column (aside) and the content column."""
+    pre = "" if lang == "en" else "../"
     cur = ' aria-current="page"'
-    links = "".join(
-        f'<li><a href="{href}"{cur if href == page else ""}>{e(label)}</a></li>'
-        for href, label in C.NAV[lang])
-    lang_href = f"el/{page}" if lang == "en" else f"../{page}"
+    items = []
+    for href, label in C.NAV[lang]:
+        li = f'<a href="{href}"{cur if href == page else ""}>{e(label)}</a>'
+        if href == "index.html" and page == "index.html":
+            subs = "".join(f'<li><a href="#{a}" data-spy="{a}">{e(t)}</a></li>' for a, t in HOME_SECTIONS[lang])
+            li += f'<ul class="sub">{subs}</ul>'
+        items.append(f"<li>{li}</li>")
+    en_href = page if lang == "en" else f"../{page}"
+    el_href = f"el/{page}" if lang == "en" else page
+    on = ' aria-current="true"'
+    toggle = (f'<div class="lang-toggle" role="group" aria-label="Language / Γλώσσα">'
+              f'<a href="{en_href}" hreflang="en" lang="en" aria-label="English"{on if lang == "en" else ""}>EN</a>'
+              f'<a href="{el_href}" hreflang="el" lang="el" aria-label="Ελληνικά"{on if lang == "el" else ""}>ΕΛ</a></div>')
+    initials = "IT" if lang == "en" else "ΙΤ"
+    profiles = "".join(f'<a href="{e(url)}" aria-label="{e(n)}" title="{e(n)}">{icon(n)}</a>' for n, url in C.PROFILES)
+    place = "Xanthi, Greece" if lang == "en" else "Ξάνθη"
     skip = "Skip to content" if lang == "en" else "Μετάβαση στο περιεχόμενο"
     return f"""<a class="skip" href="#main">{skip}</a>
-<nav class="nav" aria-label="Main">
-  <div class="wrap">
-    <a class="brand" href="index.html">{e(C.NAME[lang])}</a>
-    <ul>{links}</ul>
-    <a class="lang" href="{lang_href}" hreflang="{other}" lang="{other}" aria-label="{e(C.UI[lang]['lang_label'])}"><span>{C.UI[lang]['lang']}</span></a>
+<div class="layout">
+<aside class="side">
+  {toggle}
+  <a class="who" href="index.html">
+    <span class="avatar" aria-hidden="true"><span>{initials}</span><img src="{pre}assets/photo.jpg" alt="" onerror="this.remove()"></span>
+    <span class="name">{e(C.NAME[lang])}</span>
+  </a>
+  <p class="role">{e(C.SIDE_ROLE[lang])}</p>
+  <nav aria-label="Main"><ul>{"".join(items)}</ul></nav>
+  <div class="side-foot">
+    <div class="icons"><a href="mailto:{C.CONTACT['email']}" aria-label="Email: {C.CONTACT['email']}" title="{C.CONTACT['email']}">{MAIL_SVG}</a>{profiles}</div>
   </div>
-</nav>
+</aside>
+<div class="content">
+"""
+
+
+SPY_JS = """<script>
+(function () {
+  var links = document.querySelectorAll('.sub a[data-spy]'); if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {}; links.forEach(function (a) { map[a.dataset.spy] = a; });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        links.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); });
+        var a = map[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'location'); }
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) obs.observe(s); });
+})();
+</script>
 """
 
 
 def foot(lang, script=""):
     u = C.UI[lang]
     return f"""<footer>
-  <div class="wrap">
-    <span>© 2026 {e(C.NAME[lang])}</span>
-    <span>{u['updated']}: {C.UPDATED[lang]} · <a href="https://github.com/itsoukal">GitHub</a> · <a href="https://orcid.org/0000-0001-5272-7605">ORCID</a></span>
-  </div>
+  <span>© 2026 {e(C.NAME[lang])}</span>
+  <span>{u['updated']}: {C.UPDATED[lang]}</span>
 </footer>
+</div>
+</div>
 {script}</body>
 </html>
 """
 
 
+SIM_TEXT = {
+    "en": dict(fig="Fig. 1 — Synthetic hourly rainfall, simulated live in your browser", btn="Simulate Another Storm",
+               seed="seed", wet="wet hours", peak="peak intensity", total="total depth",
+               aria="A synthetic hourly rainfall series, simulated in the browser"),
+    "el": dict(fig="Σχήμα 1 — Συνθετική ωριαία βροχόπτωση, προσομοιωμένη ζωντανά στον φυλλομετρητή σας", btn="Νέα προσομοίωση",
+               seed="σπόρος", wet="βροχερές ώρες", peak="μέγιστη ένταση", total="συνολικό ύψος",
+               aria="Συνθετική χρονοσειρά ωριαίας βροχόπτωσης, προσομοιωμένη στον φυλλομετρητή"),
+}
+
+SIM_JS = """<script>
+(function () {
+  var c = document.getElementById('storm'); if (!c) return;
+  var x = c.getContext('2d'), seed = (Date.now() % 99991) + 1, data = [], t = 0, raf;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function gamma(r, k) { // Marsaglia-Tsang, with the k < 1 boost
+    var d = (k < 1 ? k + 1 : k) - 1 / 3, cc = 1 / Math.sqrt(9 * d), v, u, z;
+    for (;;) {
+      do { z = Math.sqrt(-2 * Math.log(r())) * Math.cos(2 * Math.PI * r()); v = 1 + cc * z; } while (v <= 0);
+      v = v * v * v; u = r();
+      if (Math.log(u) < 0.5 * z * z + d - d * v + d * Math.log(v)) return k < 1 ? d * v * Math.pow(r(), 1 / k) : d * v;
+    }
+  }
+  function simulate() { // two-state Markov chain for wet/dry hours, gamma depths (mm)
+    var r = rng(seed), n = Math.max(60, Math.floor(c.clientWidth / 7)), wet = false, out = [];
+    for (var i = 0; i < n; i++) { wet = r() < (wet ? 0.8 : 0.18); out.push(wet ? gamma(r, 0.75) * 3.2 : 0); }
+    return out;
+  }
+  function size() { var d = window.devicePixelRatio || 1; c.width = c.clientWidth * d; c.height = c.clientHeight * d; }
+  function readout() {
+    var w = 0, pk = 0, tot = 0;
+    data.forEach(function (v) { if (v > 0) w++; pk = Math.max(pk, v); tot += v; });
+    document.getElementById('s-seed').textContent = seed;
+    document.getElementById('s-wet').textContent = w + ' / ' + data.length;
+    document.getElementById('s-pk').textContent = pk.toFixed(1);
+    document.getElementById('s-tot').textContent = tot.toFixed(0);
+  }
+  function draw() {
+    var d = window.devicePixelRatio || 1, bw = c.width / data.length, H = c.height * 0.62;
+    var mx = Math.max.apply(null, data) || 1, tot = data.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var shown = Math.min(data.length, t), cum = 0;
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = '#5ec8ff';
+    for (var i = 0; i < shown; i++) {
+      if (data[i] > 0) { x.globalAlpha = 0.35 + 0.6 * data[i] / mx; x.fillRect(i * bw, 0, Math.max(1, bw - 2 * d), data[i] / mx * H); }
+    }
+    x.globalAlpha = 0.55; x.strokeStyle = '#9fe3ff'; x.lineWidth = 2 * d; x.beginPath();
+    for (var j = 0; j < shown; j++) {
+      cum += data[j]; var y = c.height - 2 * d - cum / tot * c.height * 0.5;
+      if (j) x.lineTo(j * bw, y); else x.moveTo(0, y);
+    }
+    x.stroke(); x.globalAlpha = 1;
+    if (t < data.length) { t += reduce ? data.length : 3; raf = requestAnimationFrame(draw); }
+  }
+  function run() { cancelAnimationFrame(raf); size(); data = simulate(); t = reduce ? data.length : 0; readout(); draw(); }
+  document.getElementById('storm-go').addEventListener('click', function () { seed = (seed * 48271) % 99991 + 1; run(); });
+  var to; window.addEventListener('resize', function () { clearTimeout(to); to = setTimeout(run, 150); });
+  run();
+})();
+</script>
+"""
+
+
+def storm(lang):
+    s = SIM_TEXT[lang]
+    return f"""<figure class="storm">
+  <canvas id="storm" role="img" aria-label="{e(s['aria'])}"></canvas>
+  <figcaption>
+    <span class="fig">{e(s['fig'])}</span>
+    <dl class="readout">
+      <div><dt>{e(s['seed'])}</dt><dd id="s-seed">–</dd></div>
+      <div><dt>{e(s['wet'])}</dt><dd id="s-wet">–</dd></div>
+      <div><dt>{e(s['peak'])}</dt><dd><span id="s-pk">–</span> mm/h</dd></div>
+      <div><dt>{e(s['total'])}</dt><dd><span id="s-tot">–</span> mm</dd></div>
+    </dl>
+    <button type="button" id="storm-go">{e(s['btn'])}</button>
+  </figcaption>
+</figure>"""
+
+
+def river(lang):
+    items = [(w, t, s, "job") for w, t, s in C.POSITIONS[lang]]
+    items += [(w, t, s, "edu") for w, t, s, _ in C.EDUCATION[lang]]
+    lis = "".join(f'<li class="{k}"><span class="y">{e(w)}</span><b>{e(t)}</b>{f"<small>{e(s)}</small>" if s else ""}</li>'
+                  for w, t, s, k in items)
+    return f'<ul class="river">{lis}</ul>'
+
+
+def build_home(lang):
+    u = C.UI[lang]
+    stats = "".join(f'<div class="stat"><b>{e(n)}</b><span>{e(t)}</span></div>' for n, t in C.STATS[lang])
+    tags = "".join(f'<span class="tag">{e(t)}</span>' for t in C.INTERESTS[lang])
+    about = "".join(f"<p>{e(p)}</p>" for p in C.ABOUT[lang])
+    career = "Career" if lang == "en" else "Επαγγελματική πορεία και σπουδές"
+    body = f"""<main id="main">
+{storm(lang)}
+
+<section id="about">
+  <p class="kicker">{e(u['about'])}</p>
+  <h1 class="lead">{e(C.LEDE[lang])}</h1>
+  <div class="stats">{stats}</div>
+  <p class="note">{e(u['stats_note'])}</p>
+  <div class="prose">{about}</div>
+</section>
+
+<section id="interests">
+  <h2>{e(u['interests'])}</h2>
+  <div class="tags">{tags}</div>
+</section>
+
+<section id="career">
+  <h2>{e(career)}</h2>
+  {river(lang)}
+</section>
+
+<section id="awards">
+  <h2>{e(u['awards'])}</h2>
+  {rows(C.AWARDS[lang])}
+</section>
+
+<section id="service">
+  <h2>{e(u['service'])}</h2>
+  {rows([(w, t, url) if url else (w, t) for w, t, url in C.SERVICE[lang]])}
+</section>
+
+<section id="contact">
+  <h2>{e(u['contact'])}</h2>
+  <div class="contact card">
+    <div><h3>{e(u['email'])}</h3><p><a href="mailto:{C.CONTACT['email']}">{C.CONTACT['email']}</a></p></div>
+    <div><h3>{e(u['phone'])}</h3><p><a href="tel:{C.CONTACT['phone'].replace(' ', '')}">{C.CONTACT['phone']}</a></p></div>
+    <div><h3>{e(u['office'])}</h3><p>{e(C.CONTACT['office'][lang])}</p></div>
+  </div>
+</section>
+</main>
+"""
+    desc = f"{C.NAME[lang]} – {C.ROLE[lang]}. {C.LEDE[lang]}"
+    return head(lang, C.NAME[lang], desc, "index.html") + nav(lang, "index.html") + body + foot(lang, SIM_JS + SPY_JS)
+
+
 def page_head(title, sub):
-    return f'<header class="page-head"><div class="wrap"><h1>{e(title)}</h1><p>{e(sub)}</p></div></header>\n'
+    return f'<header class="page-head"><h1>{e(title)}</h1><p>{e(sub)}</p></header>\n'
 
 
 def rows(items, link_last=False):
@@ -92,125 +290,6 @@ def rows(items, link_last=False):
         out.append(f'<li><span class="when">{e(when)}</span><span class="what">{what_html}{small_html}</span></li>')
     out.append("</ul>")
     return "\n".join(out)
-
-
-def hyetograph(lang, n=140, seed=7):
-    """Signature element: a synthetic intermittent rainfall series drawn as a hyetograph
-    (bars hanging from the top, as rainfall is plotted in hydrology). Two-state Markov chain
-    for wet/dry hours and gamma-distributed depths; fixed seed so the picture never changes."""
-    import random
-    rnd = random.Random(seed)
-    wet, depths = False, []
-    for _ in range(n):
-        wet = rnd.random() < (0.78 if wet else 0.22)
-        depths.append(rnd.gammavariate(0.7, 1.0) if wet else 0.0)
-    top = max(depths)
-    w, gap, H = 6, 4, 96
-    bars = "".join(f'<rect x="{i * (w + gap)}" y="0" width="{w}" height="{max(2.0, d / top * H):.1f}" rx="2"/>'
-                   for i, d in enumerate(depths) if d > 0)
-    label = "Synthetic rainfall series" if lang == "en" else "Συνθετική χρονοσειρά βροχής"
-    return (f'<svg class="hyeto" viewBox="0 0 {n * (w + gap)} {H}" preserveAspectRatio="none" role="img" aria-label="{label}">'
-            f'<title>{label}</title>{bars}</svg>')
-
-
-# ------------------------------------------------------------------ Home
-def build_home(lang):
-    u = C.UI[lang]
-    pre = "" if lang == "en" else "../"
-    initials = "IT" if lang == "en" else "ΙΤ"
-    stats = "".join(f'<div class="stat"><b>{e(n)}</b><span>{e(t)}</span></div>' for n, t in C.STATS[lang])
-    tags = "".join(f'<span class="tag">{e(t)}</span>' for t in C.INTERESTS[lang])
-    about = "".join(f"<p>{e(p)}</p>" for p in C.ABOUT[lang])
-    profiles = "".join(f'<li><a href="{e(url)}"><span>{e(n)}</span><span class="host more">{e(url.split("//")[1].split("/")[0])}</span></a></li>'
-                       for n, url in C.PROFILES)
-    body = f"""<main id="main">
-<section class="hero">
-  <div class="wrap">
-    <div class="avatar" aria-hidden="true"><span>{initials}</span><img src="{pre}assets/photo.jpg" alt="" onerror="this.remove()"></div>
-    <p class="eyebrow">{e(C.ROLE[lang])}</p>
-    <h1>{e(C.NAME[lang])}</h1>
-    <p class="lede">{e(C.LEDE[lang])}</p>
-    <div class="cta">
-      <a class="btn" href="publications.html">{e(u['cv_btn'])}</a>
-      <a class="btn secondary" href="#contact">{e(u['contact_btn'])}</a>
-    </div>
-  </div>
-  {hyetograph(lang)}
-</section>
-
-<section class="alt" id="about">
-  <div class="wrap">
-    <h2>{e(u['about'])}</h2>
-    <div class="prose">{about}</div>
-  </div>
-</section>
-
-<section id="glance">
-  <div class="wrap">
-    <h2>{e(u['glance'])}</h2>
-    <div class="stats">{stats}</div>
-    <p class="note">{e(u['stats_note'])}</p>
-  </div>
-</section>
-
-<section class="alt" id="interests">
-  <div class="wrap">
-    <h2>{e(u['interests'])}</h2>
-    <div class="tags">{tags}</div>
-  </div>
-</section>
-
-<section id="positions">
-  <div class="wrap">
-    <h2>{e(u['positions'])}</h2>
-    {rows(C.POSITIONS[lang])}
-  </div>
-</section>
-
-<section class="alt" id="education">
-  <div class="wrap">
-    <h2>{e(u['education'])}</h2>
-    {rows(C.EDUCATION[lang])}
-  </div>
-</section>
-
-<section id="awards">
-  <div class="wrap">
-    <h2>{e(u['awards'])}</h2>
-    {rows(C.AWARDS[lang])}
-  </div>
-</section>
-
-<section class="alt" id="service">
-  <div class="wrap">
-    <h2>{e(u['service'])}</h2>
-    {rows([(w, t, url) if url else (w, t) for w, t, url in C.SERVICE[lang]])}
-  </div>
-</section>
-
-<section id="contact">
-  <div class="wrap">
-    <h2>{e(u['contact'])}</h2>
-    <div class="contact">
-      <div class="card">
-        <h3>{e(u['email'])}</h3>
-        <p><a href="mailto:{C.CONTACT['email']}">{C.CONTACT['email']}</a></p>
-        <h3>{e(u['office'])}</h3>
-        <p>{e(C.CONTACT['office'][lang])}</p>
-        <h3>{e(u['phone'])}</h3>
-        <p><a href="tel:{C.CONTACT['phone'].replace(' ', '')}">{C.CONTACT['phone']}</a></p>
-      </div>
-      <div class="card">
-        <h3>{e(u['profiles'])}</h3>
-        <ul class="links">{profiles}</ul>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
-"""
-    desc = f"{C.NAME[lang]} – {C.ROLE[lang]}. {C.LEDE[lang]}"
-    return head(lang, C.NAME[lang], desc, "index.html") + nav(lang, "index.html") + body + foot(lang)
 
 
 # ------------------------------------------------------------------ Publications
