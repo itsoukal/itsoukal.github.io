@@ -15,7 +15,7 @@
   --side-text: #eaf3f1;
   --side-text-2: #b6d3ce;
   --side-line: rgba(255, 255, 255, 0.14);
-  --figure: #0b1c26;             /* storm figure, dark in both schemes */
+  --figure: #173a3a;             /* storm figure: same teal as the profile column */
   /* text */
   --label: #18201f;
   --label-2: #54605e;
@@ -50,7 +50,7 @@
     --side-text: #e6f2ef;
     --side-text-2: #a9cbc5;
     --side-line: rgba(255, 255, 255, 0.12);
-    --figure: #08151d;
+    --figure: #0b2524;
     --label: #e9eeed;
     --label-2: #a7b4b2;
     --placeholder: #a0adab;
@@ -165,21 +165,21 @@ section[id] { scroll-margin-top: 24px; }
 
 /* ---------- Storm simulator (home) ---------- */
 .storm {
-  margin: 0 0 16px; background: var(--figure); color: #e9f4fa; border-radius: var(--r-lg); overflow: hidden;
+  margin: 0 0 16px; background: var(--figure); color: var(--side-text); border-radius: var(--r-lg); overflow: hidden;
 }
 .storm canvas { display: block; width: 100%; height: 300px; }
 .storm figcaption {
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding: 16px 22px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--side-line);
 }
-.storm .fig { font-family: var(--mono); font-size: var(--t-footnote); color: #9fe3ff; flex: 1 1 100%; }
+.storm .fig { font-family: var(--mono); font-size: var(--t-footnote); color: #a8ece4; flex: 1 1 100%; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; font-family: var(--mono); font-size: var(--t-footnote); flex: 1; }
 .readout div { display: flex; gap: 8px; }
-.readout dt { color: #a9c3d3; }
+.readout dt { color: var(--side-text-2); }
 .readout dd { margin: 0; color: #ffffff; }
 .storm button {
   font: inherit; font-size: var(--t-callout); font-weight: 600; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
-  background: #5ec8ff; color: #04121f; cursor: pointer;
+  background: #8fe6dc; color: #0b2524; cursor: pointer;
 }
 .storm button:hover { filter: brightness(1.08); }
 @media (max-width: 620px) { .storm canvas { height: 200px; } }

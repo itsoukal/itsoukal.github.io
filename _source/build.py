@@ -215,11 +215,11 @@ SIM_JS = """<script>
     var mx = Math.max.apply(null, data) || 1, tot = data.reduce(function (a, b) { return a + b; }, 0) || 1;
     var shown = Math.min(data.length, t), cum = 0;
     x.clearRect(0, 0, c.width, c.height);
-    x.fillStyle = '#5ec8ff';
+    x.fillStyle = '#8fe6dc';
     for (var i = 0; i < shown; i++) {
       if (data[i] > 0) { x.globalAlpha = 0.35 + 0.6 * data[i] / mx; x.fillRect(i * bw, 0, Math.max(1, bw - 2 * d), data[i] / mx * H); }
     }
-    x.globalAlpha = 0.55; x.strokeStyle = '#9fe3ff'; x.lineWidth = 2 * d; x.beginPath();
+    x.globalAlpha = 0.55; x.strokeStyle = '#d4f5f0'; x.lineWidth = 2 * d; x.beginPath();
     for (var j = 0; j < shown; j++) {
       cum += data[j]; var y = c.height - 2 * d - cum / tot * c.height * 0.5;
       if (j) x.lineTo(j * bw, y); else x.moveTo(0, y);
