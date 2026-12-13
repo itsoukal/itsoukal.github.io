@@ -8,7 +8,7 @@ ROLE = {"en": "Assistant Professor · Democritus University of Thrace",
         "el": "Επίκουρος Καθηγητής · Δημοκρίτειο Πανεπιστήμιο Θράκης"}
 LEDE = {
     "en": "Stochastic hydrology, hydroinformatics and flood engineering — models and tools for water systems under uncertainty.",
-    "el": "Στοχαστική υδρολογία, υδροπληροφορική και αντιπλημμυρική μηχανική — μοντέλα και εργαλεία για συστήματα νερού υπό αβεβαιότητα.",
+    "el": "Στοχαστική υδρολογία, υδροπληροφορική και αντιπλημμυρικά έργα — μοντέλα και εργαλεία για τη διαχείριση συστημάτων νερού υπό αβεβαιότητα.",
 }
 
 NAV = {
@@ -29,10 +29,10 @@ UI = {
            "code": "Code", "app": "Open app", "info": "Details", "on_request": "Available on request",
            "related": "Paper", "web": "Website"},
     "el": {"cv_btn": "Δημοσιεύσεις", "contact_btn": "Επικοινωνία", "about": "Σχετικά", "interests": "Ερευνητικά ενδιαφέροντα",
-           "glance": "Με μια ματιά", "positions": "Επαγγελματική πορεία", "education": "Σπουδές", "awards": "Διακρίσεις και υποτροφίες",
-           "service": "Εκδοτικό έργο και προσκεκλημένες ομιλίες", "contact": "Επικοινωνία", "email": "Email", "office": "Γραφείο",
+           "glance": "Με μια ματιά", "positions": "Επαγγελματική δραστηριότητα", "education": "Τίτλοι σπουδών", "awards": "Διακρίσεις, υποτροφίες και βραβεία",
+           "service": "Διεθνής επιστημονική αναγνώριση", "contact": "Επικοινωνία", "email": "Email", "office": "Γραφείο",
            "phone": "Τηλέφωνο", "profiles": "Προφίλ", "lang": "EN", "lang_label": "English",
-           "stats_note": "Αναφορές από το Google Scholar, 30 Νοεμβρίου 2026.",
+           "stats_note": "Αναφορές σύμφωνα με το Google Scholar (30 Νοεμβρίου 2026).",
            "updated": "Τελευταία ενημέρωση", "all": "Όλες", "search": "Αναζήτηση τίτλου, συγγραφέα, περιοδικού…", "none": "Δεν βρέθηκαν δημοσιεύσεις.",
            "doi": "DOI", "link": "Σύνδεσμος", "scholar": "Προφίλ Google Scholar", "under_review": "Υπό κρίση",
            "code": "Κώδικας", "app": "Άνοιγμα εφαρμογής", "info": "Πληροφορίες", "on_request": "Διαθέσιμο κατόπιν επικοινωνίας",
@@ -59,7 +59,7 @@ INTERESTS = {
 
 STATS = {
     "en": [("35", "journal articles"), ("29", "research projects"), ("13", "software tools"), ("1,466", "citations · h-index 22")],
-    "el": [("35", "άρθρα σε περιοδικά"), ("29", "ερευνητικά έργα"), ("13", "λογισμικά και εργαλεία"), ("1.466", "αναφορές · h-index 22")],
+    "el": [("35", "άρθρα σε περιοδικά"), ("29", "ερευνητικά έργα"), ("13", "υπολογιστικά εργαλεία"), ("1.466", "αναφορές · h-index 22")],
 }
 
 POSITIONS = {
@@ -98,7 +98,7 @@ AWARDS = {
            ("2004", "Eurobank excellence award", "")],
     "el": [("2020 – 2021", "Μεταδιδακτορική υποτροφία Ιδρύματος Κρατικών Υποτροφιών (ΙΚΥ)", "Στοχαστικό πλαίσιο και υπολογιστικά εργαλεία για την υποστήριξη του σχεδιασμού και της επιχειρησιακής λειτουργίας υδροσυστημάτων υπό αβεβαιότητα"),
            ("2020", "Βραβείο καλύτερου άρθρου 2020, περιοδικό Hydrology (MDPI)", "An Operational Method for Flood Directive Implementation in Ungauged Urban Areas"),
-           ("2017", "Best oral presentation award, CEST2017", "15th International Conference on Environmental Science and Technology"),
+           ("2017", "Βραβείο καλύτερης προφορικής παρουσίασης, CEST2017", "15th International Conference on Environmental Science and Technology"),
            ("2015", "Βράβευση μεταπτυχιακής εργασίας από τον Σύνδεσμο Μελετητών Υδραυλικών Έργων (ΣΜΥΕ)", ""),
            ("2004", "Βραβείο αριστείας Eurobank", "")],
 }
@@ -144,8 +144,8 @@ PUB_GROUPS = [  # key, en, el
     ("CP", "Conference papers (full review)", "Πρακτικά συνεδρίων με πλήρη αξιολόγηση"),
     ("BC", "Book chapters", "Κεφάλαια βιβλίων"),
     ("CA", "Conference abstracts", "Ανακοινώσεις σε συνέδρια"),
-    ("D", "Journal discussions", "Σχόλια σε περιοδικά"),
-    ("T", "Theses", "Διατριβές"),
+    ("D", "Journal discussions", "Σχόλια/συζητήσεις σε επιστημονικά περιοδικά"),
+    ("T", "Theses", "Πανεπιστημιακές εργασίες και διατριβές"),
 ]
 
 # ---------------- Software page ----------------
@@ -197,6 +197,13 @@ SOFTWARE = [
 # ---------------- Projects page ----------------
 PRJ_HEAD = {"en": ("Research projects", "29 national and European research projects, and 12 engineering studies."),
             "el": ("Ερευνητικά έργα", "29 εθνικά και ευρωπαϊκά ερευνητικά έργα και 12 τεχνολογικές μελέτες.")}
+# Funders/hosts on the Greek page
+FUNDER_EL = {"EYDAP · NTUA": "ΕΥΔΑΠ · ΕΜΠ", "EYDAP": "ΕΥΔΑΠ", "Greece 2.0 – NextGenerationEU · DUTh": "Ελλάδα 2.0 – NextGenerationEU · ΔΠΘ",
+             "Municipality of Volos & Region of Thessaly · University of Thessaly": "Δήμος Βόλου & Περιφέρεια Θεσσαλίας · Πανεπιστήμιο Θεσσαλίας",
+             "Hellas Gold · DUTh": "Ελληνικός Χρυσός · ΔΠΘ", "European Space Agency": "Ευρωπαϊκός Οργανισμός Διαστήματος (ESA)",
+             "HFRI (ΕΛΙΔΕΚ)": "ΕΛΙΔΕΚ", "European Defence Agency": "Ευρωπαϊκός Οργανισμός Άμυνας (EDA)", "IKY": "ΙΚΥ",
+             "Research Council of Norway & City of Oslo": "Ερευνητικό Συμβούλιο Νορβηγίας & Δήμος Όσλο", "GSRT": "ΓΓΕΤ",
+             "DG Environment": "Ευρωπαϊκή Επιτροπή (DG Environment)"}
 PRJ_UI = {"en": ("Research projects", "Engineering studies"), "el": ("Ερευνητικά έργα", "Τεχνολογικές μελέτες")}
 # period, acronym, en title, el title, funder, url
 PROJECTS = [
@@ -252,26 +259,26 @@ TCH_HEAD = {"en": ("Teaching", "Undergraduate and postgraduate courses at the De
 # group title en/el, list of (course en, course el, when en, when el)
 TEACHING = [
     ("Undergraduate · Civil Engineering, DUTh", "Προπτυχιακό · Τμήμα Πολιτικών Μηχανικών ΔΠΘ", [
-        ("Engineering Hydrology", "Τεχνική Υδρολογία", "Spring, 2024 – 2026", "Εαρινό, 2024 – 2026"),
-        ("Hydroinformatics", "Υδροπληροφορική", "Spring, 2024 – 2026", "Εαρινό, 2024 – 2026"),
-        ("Water Supply and Sewerage", "Υδρεύσεις – Αποχετεύσεις", "Spring, 2025 – 2026", "Εαρινό, 2025 – 2026"),
-        ("Flood-protection Design and Stormwater and Wastewater Networks", "Αντιπλημμυρικός Σχεδιασμός και Δίκτυα Αποχέτευσης Ομβρίων και Λυμάτων", "Winter, 2026 – 27", "Χειμερινό, 2026 – 27"),
-        ("Sewerage", "Αποχετεύσεις", "Winter, 2023 – 2025", "Χειμερινό, 2023 – 2025"),
-        ("Urban Hydraulics", "Αστική Υδραυλική", "Spring, 2024", "Εαρινό, 2024"),
+        ("Engineering Hydrology", "Τεχνική Υδρολογία", "Spring, 2024 – 2026", "Εαρινό εξάμηνο, 2023-24 έως 2025-26"),
+        ("Hydroinformatics", "Υδροπληροφορική", "Spring, 2024 – 2026", "Εαρινό εξάμηνο, 2023-24 έως 2025-26"),
+        ("Water Supply and Sewerage", "Υδρεύσεις – Αποχετεύσεις", "Spring, 2025 – 2026", "Εαρινό εξάμηνο, 2024-25 και 2025-26"),
+        ("Flood-protection Design and Stormwater and Wastewater Networks", "Αντιπλημμυρικός Σχεδιασμός και Δίκτυα Αποχέτευσης Ομβρίων και Λυμάτων", "Winter, 2026 – 27", "Χειμερινό εξάμηνο, 2026-27"),
+        ("Sewerage", "Αποχετεύσεις", "Winter, 2023 – 2025", "Χειμερινό εξάμηνο, 2023-24 και 2024-25"),
+        ("Urban Hydraulics", "Αστική Υδραυλική", "Spring, 2024", "Εαρινό εξάμηνο, 2023-24"),
     ]),
     ("Postgraduate · MSc Hydrometeorological Disasters Management, DUTh", "Μεταπτυχιακό · ΠΜΣ «Διαχείριση Υδρομετεωρολογικών Καταστροφών», ΔΠΘ", [
-        ("Hydrometeorology – Hydrology and Climate Change", "Υδρομετεωρολογία – Υδρολογία και Κλιματική Αλλαγή", "Winter, 2024 – 2026", "Χειμερινό, 2024 – 2026"),
-        ("Flood Modelling, Forecasting and Risk Management", "Μοντελοποίηση, πρόβλεψη και διαχείριση κινδύνων πλημμυρών", "Winter, 2024 – 2026", "Χειμερινό, 2024 – 2026"),
-        ("Rainfall Forecasting and Early-Warning Systems and the Internet of Things (IoT)", "Συστήματα πρόβλεψης και έγκαιρης προειδοποίησης βροχοπτώσεων και Διαδίκτυο των πραγμάτων (IoT)", "Winter, 2025 – 26", "Χειμερινό, 2025 – 26"),
+        ("Hydrometeorology – Hydrology and Climate Change", "Υδρομετεωρολογία – Υδρολογία και Κλιματική Αλλαγή", "Winter, 2024 – 2026", "Χειμερινό εξάμηνο, 2024-25 και 2025-26"),
+        ("Flood Modelling, Forecasting and Risk Management", "Μοντελοποίηση, πρόβλεψη και διαχείριση κινδύνων πλημμυρών", "Winter, 2024 – 2026", "Χειμερινό εξάμηνο, 2024-25 και 2025-26"),
+        ("Rainfall Forecasting and Early-Warning Systems and the Internet of Things (IoT)", "Συστήματα πρόβλεψης και έγκαιρης προειδοποίησης βροχοπτώσεων και Διαδίκτυο των πραγμάτων (IoT)", "Winter, 2025 – 26", "Χειμερινό εξάμηνο, 2025-26"),
     ]),
     ("Postgraduate · MSc Hydraulic Engineering and Environment, DUTh", "Μεταπτυχιακό · ΠΜΣ «Υδραυλική Μηχανική και Περιβάλλον», ΔΠΘ", [
-        ("Advanced Engineering Hydrology – Flood-protection Works", "Προχωρημένη Τεχνική Υδρολογία – Αντιπλημμυρικά έργα", "Winter, 2023 – 2027", "Χειμερινό, 2023 – 2027"),
+        ("Advanced Engineering Hydrology – Flood-protection Works", "Προχωρημένη Τεχνική Υδρολογία – Αντιπλημμυρικά έργα", "Winter, 2023 – 2027", "Χειμερινό εξάμηνο, 2023-24 έως 2026-27"),
     ]),
     ("Earlier teaching", "Προηγούμενο διδακτικό έργο", [
-        ("Water Resources Systems Optimisation – Hydroinformatics (MSc, NTUA)", "Βελτιστοποίηση Συστημάτων Υδατικών Πόρων – Υδροπληροφορική (ΔΠΜΣ ΕΜΠ)", "2019 – 2023", "2019 – 2023"),
-        ("Hydroelectric Works and Renewable Energy Sources (MSc, NTUA)", "Υδροηλεκτρικά έργα και ανανεώσιμες πηγές ενέργειας (ΔΠΜΣ ΕΜΠ)", "2020 – 2023", "2020 – 2023"),
-        ("Stochastic and Nonlinear Systems (Computer Engineering, University of West Attica)", "Στοχαστικά και μη γραμμικά συστήματα (Μηχανικών Πληροφορικής και Υπολογιστών, ΠΑΔΑ)", "Spring, 2022", "Εαρινό, 2022"),
-        ("Teaching assistant in 4 undergraduate and 4 postgraduate courses, School of Civil Engineering, NTUA", "Επικουρικό διδακτικό έργο σε 4 προπτυχιακά και 4 μεταπτυχιακά μαθήματα, Σχολή Πολιτικών Μηχανικών ΕΜΠ", "2014 – 2020", "2014 – 2020"),
+        ("Water Resources Systems Optimisation – Hydroinformatics (MSc, NTUA)", "Βελτιστοποίηση Συστημάτων Υδατικών Πόρων – Υδροπληροφορική (ΔΠΜΣ ΕΜΠ)", "2019 – 2023", "Εαρινό εξάμηνο, 2018-19 έως 2022-23"),
+        ("Hydroelectric Works and Renewable Energy Sources (MSc, NTUA)", "Υδροηλεκτρικά έργα και ανανεώσιμες πηγές ενέργειας (ΔΠΜΣ ΕΜΠ)", "2020 – 2023", "Χειμερινό εξάμηνο, 2020-21 έως 2022-23"),
+        ("Stochastic and Nonlinear Systems (Computer Engineering, University of West Attica)", "Στοχαστικά και μη γραμμικά συστήματα (Μηχανικών Πληροφορικής και Υπολογιστών, ΠΑΔΑ)", "Spring, 2022", "Εαρινό εξάμηνο, 2021-22"),
+        ("Teaching assistant in 4 undergraduate and 4 postgraduate courses, School of Civil Engineering, NTUA", "Επικουρικό διδακτικό έργο σε 4 προπτυχιακά και 4 μεταπτυχιακά μαθήματα, Σχολή Πολιτικών Μηχανικών ΕΜΠ", "2014 – 2020", "2014-15 έως 2019-20"),
     ]),
 ]
 # Programme websites for teaching groups (index in TEACHING -> (en url, el url))
@@ -281,6 +288,6 @@ PROGRAMME_LINK = {"en": "Programme website", "el": "Ιστότοπος προγ�
 SUPERVISION = {
     "en": ("Supervision", [("7", "PhD advisory committees (DUTh, NTUA, Univ. of Thessaly)"), ("7", "MSc theses supervised"),
                            ("4.63 / 5", "student evaluation of teaching, 2023 – 2026 (94 responses)")]),
-    "el": ("Επιβλέψεις", [("7", "τριμελείς συμβουλευτικές επιτροπές διδακτορικών (ΔΠΘ, ΕΜΠ, ΠΘ)"), ("7", "επιβλέψεις μεταπτυχιακών εργασιών"),
-                          ("4,63 / 5", "αξιολόγηση διδάσκοντα από φοιτητές, 2023 – 2026 (94 αξιολογήσεις)")]),
+    "el": ("Επιβλέψεις", [("7", "τριμελείς συμβουλευτικές επιτροπές διδακτορικών διατριβών (ΔΠΘ, ΕΜΠ, ΠΘ)"), ("7", "επιβλέψεις μεταπτυχιακών εργασιών (ΠΜΣ ΔΠΘ)"),
+                          ("4,63 / 5", "μέσος δείκτης αξιολόγησης διδάσκοντα (ΜΟΔΙΠ ΔΠΘ, 2023-24 έως 2025-26, 94 αξιολογήσεις)")]),
 }

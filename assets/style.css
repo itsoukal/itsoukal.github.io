@@ -193,6 +193,7 @@ section.alt .card { background: var(--card); }
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 16px 0; border-top: 1px solid var(--separator); }
 .rows li:first-child { border-top: 0; }
+.rows.wide li { grid-template-columns: 300px 1fr; }
 .rows .when { color: var(--label-2); font-size: var(--t-subhead); font-variant-numeric: tabular-nums; }
 .rows .what small { display: block; color: var(--label-2); font-size: var(--t-callout); margin-top: 2px; }
 @media (max-width: 620px) { .rows li { grid-template-columns: 1fr; gap: 2px; } }

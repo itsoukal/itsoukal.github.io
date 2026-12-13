@@ -318,7 +318,7 @@ def build_software(lang):
         if not links:
             foot_links.append(f'<span class="muted">{e(u["on_request"])}</span>')
         cards.append(f'<div class="card"><h3>{e(name)}</h3><div class="chips">{chips}</div>'
-                     f'<p>{e(en if lang == "en" else el)}</p><div class="foot">{"".join(foot_links)}</div></div>')
+                     f'<p lang="en">{e(en)}</p><div class="foot">{"".join(foot_links)}</div></div>')
     body = f"""<main id="main">
 {page_head(title, sub)}
 <section class="alt">
@@ -339,7 +339,8 @@ def build_projects(lang):
         t = en if lang == "en" else el
         name = f"{acr}: {t}" if acr else t
         what = f'<a href="{e(url)}">{e(name)}</a>' if url else e(name)
-        prj.append(f'<li><span class="when">{e(period)}</span><span class="what">{what}<small>{e(funder)}</small></span></li>')
+        fund = C.FUNDER_EL.get(funder, funder) if lang == "el" else funder
+        prj.append(f'<li><span class="when">{e(period)}</span><span class="what">{what}<small>{e(fund)}</small></span></li>')
     stud = "".join(f'<li><span class="when">{e(p)}</span><span class="what">{e(en if lang == "en" else el)}</span></li>'
                    for p, en, el in C.STUDIES)
     body = f"""<main id="main">
@@ -368,7 +369,7 @@ def build_teaching(lang):
         if i in C.PROGRAMME_URLS:
             url = C.PROGRAMME_URLS[i][0 if lang == "en" else 1]
             link = f'<p class="small" style="margin:-18px 0 12px"><a class="more" href="{e(url)}">{e(C.PROGRAMME_LINK[lang])}</a></p>'
-        secs.append(f'<section{cls}><div class="wrap"><h2>{e(g_en if lang == "en" else g_el)}</h2>{link}<ul class="rows">{lis}</ul></div></section>')
+        secs.append(f'<section{cls}><div class="wrap"><h2>{e(g_en if lang == "en" else g_el)}</h2>{link}<ul class="rows wide">{lis}</ul></div></section>')
     sup_title, sup = C.SUPERVISION[lang]
     stats = "".join(f'<div class="stat"><b>{e(n)}</b><span>{e(t)}</span></div>' for n, t in sup)
     cls = ' class="alt"' if len(secs) % 2 == 0 else ""
