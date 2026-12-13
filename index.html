@@ -43,6 +43,7 @@
       <div><dt>wet hours</dt><dd id="s-wet">–</dd></div>
       <div><dt>peak intensity</dt><dd><span id="s-pk">–</span> mm/h</dd></div>
       <div><dt>total depth</dt><dd><span id="s-tot">–</span> mm</dd></div>
+      <div><dt>lag-1 ρ (model / this storm)</dt><dd id="s-r1">–</dd></div>
     </dl>
     <button type="button" id="storm-go">Simulate Another Storm</button>
   </figcaption>
@@ -105,24 +106,35 @@
 </footer>
 </div>
 </div>
+<a class="to-top" href="#main" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <script>
 (function () {
   var c = document.getElementById('storm'); if (!c) return;
   var x = c.getContext('2d'), seed = (Date.now() % 99991) + 1, data = [], t = 0, raf;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function rng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  function gamma(r, k) { // Marsaglia-Tsang, with the k < 1 boost
-    var d = (k < 1 ? k + 1 : k) - 1 / 3, cc = 1 / Math.sqrt(9 * d), v, u, z;
-    for (;;) {
-      do { z = Math.sqrt(-2 * Math.log(r())) * Math.cos(2 * Math.PI * r()); v = 1 + cc * z; } while (v <= 0);
-      v = v * v * v; u = r();
-      if (Math.log(u) < 0.5 * z * z + d - d * v + d * Math.log(v)) return k < 1 ? d * v * Math.pow(r(), 1 / k) : d * v;
-    }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+  function Phi(z) { // standard normal CDF (Abramowitz-Stegun 7.1.26)
+    var t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+    return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
   }
-  function simulate() { // two-state Markov chain for wet/dry hours, gamma depths (mm)
-    var r = rng(seed), n = Math.max(60, Math.floor(c.clientWidth / 7)), wet = false, out = [];
-    for (var i = 0; i < n; i++) { wet = r() < (wet ? 0.8 : 0.18); out.push(wet ? gamma(r, 0.75) * 3.2 : 0); }
+  // Nataf-type model: latent Gaussian AR(1), phi = 0.875, mapped to a zero-inflated Weibull
+  // (P(dry) = 0.6, shape 0.75, scale 2.5 mm). Gives lag-1 autocorrelation of about 0.8.
+  var PHI = 0.875, P0 = 0.6, K = 0.75, LAM = 2.5;
+  function simulate() {
+    var r = rng(seed), n = Math.max(60, Math.floor(c.clientWidth / 7)), out = [], z = gauss(r), s = Math.sqrt(1 - PHI * PHI);
+    for (var i = 0; i < 50; i++) z = PHI * z + s * gauss(r); // burn-in
+    for (var j = 0; j < n; j++) {
+      z = PHI * z + s * gauss(r);
+      var u = Phi(z);
+      out.push(u < P0 ? 0 : LAM * Math.pow(-Math.log(1 - (u - P0) / (1 - P0) + 1e-12), 1 / K));
+    }
     return out;
+  }
+  function lag1(a) {
+    var n = a.length, m = a.reduce(function (p, q) { return p + q; }, 0) / n, num = 0, den = 0;
+    for (var i = 0; i < n; i++) { den += (a[i] - m) * (a[i] - m); if (i) num += (a[i] - m) * (a[i - 1] - m); }
+    return den ? num / den : 0;
   }
   function size() { var d = window.devicePixelRatio || 1; c.width = c.clientWidth * d; c.height = c.clientHeight * d; }
   function readout() {
@@ -132,6 +144,7 @@
     document.getElementById('s-wet').textContent = w + ' / ' + data.length;
     document.getElementById('s-pk').textContent = pk.toFixed(1);
     document.getElementById('s-tot').textContent = tot.toFixed(0);
+    document.getElementById('s-r1').textContent = '0.80 / ' + lag1(data).toFixed(2);
   }
   function draw() {
     var d = window.devicePixelRatio || 1, bw = c.width / data.length, H = c.height * 0.62;
@@ -158,17 +171,24 @@
 </script>
 <script>
 (function () {
-  var links = document.querySelectorAll('.sub a[data-spy]'); if (!links.length || !('IntersectionObserver' in window)) return;
-  var map = {}; links.forEach(function (a) { map[a.dataset.spy] = a; });
-  var obs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        links.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); });
-        var a = map[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'location'); }
-      }
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) obs.observe(s); });
+  var links = [].slice.call(document.querySelectorAll('.sub a[data-spy]')); if (!links.length) return;
+  function spy() {
+    var line = window.innerHeight * 0.35, cur = null;
+    links.forEach(function (a) { var s = document.getElementById(a.dataset.spy);
+      if (s && !s.classList.contains('hidden') && s.getBoundingClientRect().top <= line) cur = a; });
+    if (!cur) cur = links[0];
+    links.forEach(function (a) { var on = a === cur; a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy); spy();
+})();
+</script>
+<script>
+(function () {
+  var b = document.querySelector('.to-top'); if (!b) return;
+  function f() { b.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', f, { passive: true }); f();
+  b.addEventListener('click', function (ev) { ev.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 })();
 </script>
 </body>

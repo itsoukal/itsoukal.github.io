@@ -310,3 +310,15 @@ section.alt .card { background: var(--card); }
 /* ---------- Footer ---------- */
 footer { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; color: var(--label-2); font-size: var(--t-footnote);
   padding: 28px 0 36px; margin-top: 24px; border-top: 1px solid var(--separator); }
+
+/* ---------- Back to top ---------- */
+.to-top {
+  position: fixed; right: 24px; bottom: 24px; z-index: 40; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent-fill); color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s, transform .2s, visibility .2s;
+}
+.to-top.show { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { text-decoration: none; filter: brightness(1.1); }
+.to-top svg { width: 22px; height: 22px; }
+.pub-group[id] { scroll-margin-top: 24px; }

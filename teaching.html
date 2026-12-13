@@ -43,5 +43,28 @@
 </footer>
 </div>
 </div>
+<a class="to-top" href="#main" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.sub a[data-spy]')); if (!links.length) return;
+  function spy() {
+    var line = window.innerHeight * 0.35, cur = null;
+    links.forEach(function (a) { var s = document.getElementById(a.dataset.spy);
+      if (s && !s.classList.contains('hidden') && s.getBoundingClientRect().top <= line) cur = a; });
+    if (!cur) cur = links[0];
+    links.forEach(function (a) { var on = a === cur; a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy); spy();
+})();
+</script>
+<script>
+(function () {
+  var b = document.querySelector('.to-top'); if (!b) return;
+  function f() { b.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', f, { passive: true }); f();
+  b.addEventListener('click', function (ev) { ev.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+})();
+</script>
 </body>
 </html>

@@ -59,6 +59,19 @@ HOME_SECTIONS = {
 }
 
 
+PAGE_SECTIONS = {
+    "index.html": HOME_SECTIONS,
+    "publications.html": {
+        "en": [("pub-p", "Journal articles"), ("pub-cp", "Conference papers"), ("pub-bc", "Book chapters"),
+               ("pub-ca", "Conference abstracts"), ("pub-d", "Journal discussions"), ("pub-t", "Theses")],
+        "el": [("pub-p", "Άρθρα σε περιοδικά"), ("pub-cp", "Πρακτικά συνεδρίων"), ("pub-bc", "Κεφάλαια βιβλίων"),
+               ("pub-ca", "Ανακοινώσεις σε συνέδρια"), ("pub-d", "Σχόλια σε περιοδικά"), ("pub-t", "Διατριβές")]},
+    "projects.html": {
+        "en": [("research-projects", "Research projects"), ("engineering-studies", "Engineering studies")],
+        "el": [("research-projects", "Ερευνητικά έργα"), ("engineering-studies", "Τεχνολογικές μελέτες")]},
+}
+
+
 def icon(name):
     if name in ICONS:
         return f'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{ICONS[name]}"/></svg>'
@@ -72,8 +85,8 @@ def nav(lang, page):
     items = []
     for href, label in C.NAV[lang]:
         li = f'<a href="{href}"{cur if href == page else ""}>{e(label)}</a>'
-        if href == "index.html" and page == "index.html":
-            subs = "".join(f'<li><a href="#{a}" data-spy="{a}">{e(t)}</a></li>' for a, t in HOME_SECTIONS[lang])
+        if href == page and page in PAGE_SECTIONS:
+            subs = "".join(f'<li><a href="#{a}" data-spy="{a}">{e(t)}</a></li>' for a, t in PAGE_SECTIONS[page][lang])
             li += f'<ul class="sub">{subs}</ul>'
         items.append(f"<li>{li}</li>")
     en_href = page if lang == "en" else f"../{page}"
@@ -104,19 +117,28 @@ def nav(lang, page):
 """
 
 
+TOP_JS = """<script>
+(function () {
+  var b = document.querySelector('.to-top'); if (!b) return;
+  function f() { b.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', f, { passive: true }); f();
+  b.addEventListener('click', function (ev) { ev.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+})();
+</script>
+"""
+
 SPY_JS = """<script>
 (function () {
-  var links = document.querySelectorAll('.sub a[data-spy]'); if (!links.length || !('IntersectionObserver' in window)) return;
-  var map = {}; links.forEach(function (a) { map[a.dataset.spy] = a; });
-  var obs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) {
-        links.forEach(function (a) { a.classList.remove('on'); a.removeAttribute('aria-current'); });
-        var a = map[en.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'location'); }
-      }
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) obs.observe(s); });
+  var links = [].slice.call(document.querySelectorAll('.sub a[data-spy]')); if (!links.length) return;
+  function spy() {
+    var line = window.innerHeight * 0.35, cur = null;
+    links.forEach(function (a) { var s = document.getElementById(a.dataset.spy);
+      if (s && !s.classList.contains('hidden') && s.getBoundingClientRect().top <= line) cur = a; });
+    if (!cur) cur = links[0];
+    links.forEach(function (a) { var on = a === cur; a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy); spy();
 })();
 </script>
 """
@@ -124,23 +146,28 @@ SPY_JS = """<script>
 
 def foot(lang, script=""):
     u = C.UI[lang]
+    top_label = "Back to top" if lang == "en" else "Επιστροφή στην αρχή"
+    script = script.replace(SPY_JS, "") + SPY_JS + TOP_JS
+    top_btn = (f'<a class="to-top" href="#main" aria-label="{top_label}" title="{top_label}">'
+               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" '
+               'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>\n')
     return f"""<footer>
   <span>© 2026 {e(C.NAME[lang])}</span>
   <span>{u['updated']}: {C.UPDATED[lang]}</span>
 </footer>
 </div>
 </div>
-{script}</body>
+{top_btn}{script}</body>
 </html>
 """
 
 
 SIM_TEXT = {
     "en": dict(fig="Fig. 1 — Synthetic hourly rainfall, simulated live in your browser", btn="Simulate Another Storm",
-               seed="seed", wet="wet hours", peak="peak intensity", total="total depth",
+               seed="seed", wet="wet hours", peak="peak intensity", total="total depth", r1="lag-1 ρ (model / this storm)",
                aria="A synthetic hourly rainfall series, simulated in the browser"),
     "el": dict(fig="Σχήμα 1 — Συνθετική ωριαία βροχόπτωση, προσομοιωμένη ζωντανά στον φυλλομετρητή σας", btn="Νέα προσομοίωση",
-               seed="σπόρος", wet="βροχερές ώρες", peak="μέγιστη ένταση", total="συνολικό ύψος",
+               seed="σπόρος", wet="βροχερές ώρες", peak="μέγιστη ένταση", total="συνολικό ύψος", r1="ρ υστέρησης 1 (μοντέλο / καταιγίδα)",
                aria="Συνθετική χρονοσειρά ωριαίας βροχόπτωσης, προσομοιωμένη στον φυλλομετρητή"),
 }
 
@@ -150,18 +177,28 @@ SIM_JS = """<script>
   var x = c.getContext('2d'), seed = (Date.now() % 99991) + 1, data = [], t = 0, raf;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function rng(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  function gamma(r, k) { // Marsaglia-Tsang, with the k < 1 boost
-    var d = (k < 1 ? k + 1 : k) - 1 / 3, cc = 1 / Math.sqrt(9 * d), v, u, z;
-    for (;;) {
-      do { z = Math.sqrt(-2 * Math.log(r())) * Math.cos(2 * Math.PI * r()); v = 1 + cc * z; } while (v <= 0);
-      v = v * v * v; u = r();
-      if (Math.log(u) < 0.5 * z * z + d - d * v + d * Math.log(v)) return k < 1 ? d * v * Math.pow(r(), 1 / k) : d * v;
-    }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+  function Phi(z) { // standard normal CDF (Abramowitz-Stegun 7.1.26)
+    var t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2);
+    return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
   }
-  function simulate() { // two-state Markov chain for wet/dry hours, gamma depths (mm)
-    var r = rng(seed), n = Math.max(60, Math.floor(c.clientWidth / 7)), wet = false, out = [];
-    for (var i = 0; i < n; i++) { wet = r() < (wet ? 0.8 : 0.18); out.push(wet ? gamma(r, 0.75) * 3.2 : 0); }
+  // Nataf-type model: latent Gaussian AR(1), phi = 0.875, mapped to a zero-inflated Weibull
+  // (P(dry) = 0.6, shape 0.75, scale 2.5 mm). Gives lag-1 autocorrelation of about 0.8.
+  var PHI = 0.875, P0 = 0.6, K = 0.75, LAM = 2.5;
+  function simulate() {
+    var r = rng(seed), n = Math.max(60, Math.floor(c.clientWidth / 7)), out = [], z = gauss(r), s = Math.sqrt(1 - PHI * PHI);
+    for (var i = 0; i < 50; i++) z = PHI * z + s * gauss(r); // burn-in
+    for (var j = 0; j < n; j++) {
+      z = PHI * z + s * gauss(r);
+      var u = Phi(z);
+      out.push(u < P0 ? 0 : LAM * Math.pow(-Math.log(1 - (u - P0) / (1 - P0) + 1e-12), 1 / K));
+    }
     return out;
+  }
+  function lag1(a) {
+    var n = a.length, m = a.reduce(function (p, q) { return p + q; }, 0) / n, num = 0, den = 0;
+    for (var i = 0; i < n; i++) { den += (a[i] - m) * (a[i] - m); if (i) num += (a[i] - m) * (a[i - 1] - m); }
+    return den ? num / den : 0;
   }
   function size() { var d = window.devicePixelRatio || 1; c.width = c.clientWidth * d; c.height = c.clientHeight * d; }
   function readout() {
@@ -171,6 +208,7 @@ SIM_JS = """<script>
     document.getElementById('s-wet').textContent = w + ' / ' + data.length;
     document.getElementById('s-pk').textContent = pk.toFixed(1);
     document.getElementById('s-tot').textContent = tot.toFixed(0);
+    document.getElementById('s-r1').textContent = '0.80 / ' + lag1(data).toFixed(2);
   }
   function draw() {
     var d = window.devicePixelRatio || 1, bw = c.width / data.length, H = c.height * 0.62;
@@ -209,6 +247,7 @@ def storm(lang):
       <div><dt>{e(s['wet'])}</dt><dd id="s-wet">–</dd></div>
       <div><dt>{e(s['peak'])}</dt><dd><span id="s-pk">–</span> mm/h</dd></div>
       <div><dt>{e(s['total'])}</dt><dd><span id="s-tot">–</span> mm</dd></div>
+      <div><dt>{e(s['r1'])}</dt><dd id="s-r1">–</dd></div>
     </dl>
     <button type="button" id="storm-go">{e(s['btn'])}</button>
   </figcaption>
@@ -271,7 +310,7 @@ def build_home(lang):
 </main>
 """
     desc = f"{C.NAME[lang]} – {C.ROLE[lang]}. {C.LEDE[lang]}"
-    return head(lang, C.NAME[lang], desc, "index.html") + nav(lang, "index.html") + body + foot(lang, SIM_JS + SPY_JS)
+    return head(lang, C.NAME[lang], desc, "index.html") + nav(lang, "index.html") + body + foot(lang, SIM_JS)
 
 
 def page_head(title, sub):
@@ -333,7 +372,7 @@ def build_pubs(lang, pubs):
             lis.append(f'<li><span class="yr">{e(str(yr))}</span><div class="cit">{cite_html(p["text"])}{badge}{acts_html}</div></li>')
         n_rev = sum(1 for p in items if p["year"] == "Under review")
         count = f"{len(items) - n_rev} + {n_rev}" if n_rev else str(len(items))
-        groups.append(f'<div class="pub-group" data-g="{key}"><h2>{e(label)} <span class="count">{count}</span></h2>'
+        groups.append(f'<div class="pub-group" id="pub-{key.lower()}" data-g="{key}"><h2>{e(label)} <span class="count">{count}</span></h2>'
                       f'<ul class="pubs">{"".join(lis)}</ul></div>')
     body = f"""<main id="main">
 {page_head(title, sub)}
@@ -377,6 +416,12 @@ def build_pubs(lang, pubs):
     });
   });
   q.addEventListener('input', apply);
+  document.querySelectorAll('.sub a[data-spy]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var t = document.getElementById(a.dataset.spy);
+      if (t && t.classList.contains('hidden')) { q.value = ''; btns[0].click(); }
+    });
+  });
 })();
 </script>
 """
@@ -424,10 +469,10 @@ def build_projects(lang):
                    for p, en, el in C.STUDIES)
     body = f"""<main id="main">
 {page_head(title, sub)}
-<section class="alt">
+<section class="alt" id="research-projects">
   <div class="wrap"><h2>{e(h_proj)}</h2><ul class="rows">{''.join(prj)}</ul></div>
 </section>
-<section>
+<section id="engineering-studies">
   <div class="wrap"><h2>{e(h_stud)}</h2><ul class="rows">{stud}</ul></div>
 </section>
 </main>
